@@ -1085,7 +1085,7 @@
     const lawPool = buildLawMathPractice(ch.id, null);
     const combined = basePool.concat(lawPool);
     if (!combined.length) return;
-    const examSize = basePool.length > 0 ? Math.min(combined.length, basePool.length + Math.min(4, lawPool.length)) : combined.length;
+    const examSize = Math.min(20, combined.length);
     const pool = pickFreshQuestions(combined, examSize);
     startExam(pool, Math.max(10, pool.length), "اختبار الوحدة — " + ch.numberLabel + ": " + ch.title);
   }
@@ -1201,7 +1201,7 @@
     } else {
       if (!lessonQuizSeen[key]) lessonQuizSeen[key] = new Set();
       const seen = lessonQuizSeen[key];
-      const targetSize = Math.min(10, pool.length);
+      const targetSize = Math.min(7, pool.length);
       const unseen = shuffleArray(pool.filter((q) => !seen.has(String(q.id))));
       const already = shuffleArray(pool.filter((q) => seen.has(String(q.id))));
       picked = unseen.concat(already).slice(0, targetSize);
@@ -1418,7 +1418,7 @@
 
     let lessonContentHtml = "";
     if (activeTopic) {
-      const batchSize = Math.min(10, lessonPool.length);
+      const batchSize = Math.min(7, lessonPool.length);
       const launcherHtml = lessonPool.length > 0 ? `
         <div class="lesson-quiz-launcher">
           <div class="lesson-quiz-launcher-main">
@@ -1427,7 +1427,7 @@
           </div>
           <div class="lesson-quiz-launcher-actions">
             <button type="button" class="btn btn-primary" data-open-lesson-quiz="batch">ابدأ اختبار الدرس (${batchSize})</button>
-            ${lessonPool.length > 10 ? `<button type="button" class="btn btn-secondary" data-open-lesson-quiz="all">كل أسئلة الدرس (${lessonPool.length})</button>` : ""}
+            ${lessonPool.length > 7 ? `<button type="button" class="btn btn-secondary" data-open-lesson-quiz="all">كل أسئلة الدرس (${lessonPool.length})</button>` : ""}
             ${lessonLawPool.length > 0 ? `<button type="button" class="btn btn-secondary" data-open-lesson-quiz="lawmath">مسائل قوانين عشوائية</button>` : ""}
           </div>
         </div>
@@ -2039,7 +2039,7 @@
     const examCountForChapter = (chId) => {
       const baseN = AUTO.filter((q) => q.chapter === chId).length;
       const lawN = buildLawMathPractice(chId, null).length;
-      return baseN > 0 ? baseN + Math.min(4, lawN) : lawN;
+      return Math.min(20, baseN + lawN);
     };
     const unitOptions = CHAPTERS.map((c) => {
       const n = examCountForChapter(c.id);
