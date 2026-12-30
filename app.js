@@ -1085,8 +1085,9 @@
     const lawPool = buildLawMathPractice(ch.id, null);
     const combined = basePool.concat(lawPool);
     if (!combined.length) return;
-    const examSize = Math.min(20, combined.length);
-    const pool = pickFreshQuestions(combined, examSize);
+    const UNIT_EXAM_MAX = 20;
+    const examSize = Math.min(UNIT_EXAM_MAX, combined.length);
+    const pool = pickFreshQuestions(combined, examSize).slice(0, UNIT_EXAM_MAX);
     startExam(pool, Math.max(10, pool.length), "اختبار الوحدة — " + ch.numberLabel + ": " + ch.title);
   }
 
@@ -2833,10 +2834,21 @@
   }
 
   if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("./sw.js", { scope: "./" })
+        .register("./sw.js?v=3", { scope: "./", updateViaCache: "none" })
         .then((reg) => {
+          if (typeof reg.update === "function") reg.update().catch(() => {});
           if (reg.active) setOfflineUi("ready");
           else setOfflineUi("saving");
           navigator.serviceWorker.ready.then(() => setOfflineUi("ready"));

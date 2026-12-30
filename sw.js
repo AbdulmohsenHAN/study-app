@@ -1,7 +1,7 @@
 // Service Worker لحفظ التطبيق الأساسي والدروس والمراجعة والأسئلة للعمل بدون إنترنت
 // لا يتم حفظ مجلد pdfs/ للحفاظ على سرعة التحميل وصغر حجم الكاش
 
-const CACHE_NAME = "study-app-offline-v2";
+const CACHE_NAME = "study-app-offline-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -19,13 +19,23 @@ const CORE_ASSETS = [
   "./data/subjects.js"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+function cacheCoreAssets() {
+  return caches.open(CACHE_NAME).then((cache) =>
+    Promise.all(
+      CORE_ASSETS.map((asset) =>
+        fetch(new Request(asset, { cache: "reload" })).then((res) => {
+          if (res && res.ok) {
+            return cache.put(asset, res);
+          }
+          return undefined;
+        })
+      )
+    )
   );
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(cacheCoreAssets().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -46,7 +56,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "CACHE_CORE") {
     event.waitUntil(
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => {
+      cacheCoreAssets().then(() => {
         if (event.source && typeof event.source.postMessage === "function") {
           event.source.postMessage({ type: "CACHE_READY" });
         }
@@ -67,10 +77,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // تنقل الصفحة الرئيسية: من الشبكة أولاً لأحدث نسخة، وعند انقطاع النت من الكاش فوراً
+  // تنقل الصفحة الرئيسية: من الشبكة أولاً مع تجاوز كاش الـ HTTP، وعند انقطاع النت من الكاش
   if (req.mode === "navigate" && isSameOrigin) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: "no-cache" }))
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -78,15 +88,15 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match("./index.html", { ignoreSearch: true }))
     );
     return;
   }
 
-  // ملفات التطبيق والبيانات المحلية: من الشبكة أولاً مع تحديث الكاش، وعند انقطاع النت من الكاش
+  // ملفات التطبيق والبيانات المحلية: من الشبكة أولاً مع تجاوز كاش الـ HTTP، وعند انقطاع النت من الكاش
   if (isSameOrigin) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: "no-cache" }))
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -94,7 +104,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
