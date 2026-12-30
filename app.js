@@ -2814,4 +2814,58 @@
   syncSubject();
   applyTheme();
   render();
+
+  // ==================== Offline PWA Support (Service Worker) ====================
+  function setOfflineUi(stateName) {
+    const btn = document.getElementById("offlineStatusBtn");
+    const txt = document.getElementById("offlineStatusText");
+    if (!btn || !txt) return;
+    btn.classList.toggle("is-ready", stateName === "ready");
+    if (stateName === "ready") {
+      txt.textContent = "جاهز بدون إنترنت (الأسئلة والدروس)";
+    } else if (stateName === "saving") {
+      txt.textContent = "جاري الحفظ بدون إنترنت...";
+    } else if (stateName === "unsupported") {
+      txt.textContent = "الحفظ أوفلاين متاح عبر رابط HTTPS";
+    } else {
+      txt.textContent = "تحديث نسخة العمل بدون إنترنت";
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js", { scope: "./" })
+        .then((reg) => {
+          if (reg.active) setOfflineUi("ready");
+          else setOfflineUi("saving");
+          navigator.serviceWorker.ready.then(() => setOfflineUi("ready"));
+        })
+        .catch(() => setOfflineUi("unsupported"));
+    });
+
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "CACHE_READY") {
+        setOfflineUi("ready");
+      }
+    });
+
+    const offlineBtn = document.getElementById("offlineStatusBtn");
+    if (offlineBtn) {
+      offlineBtn.addEventListener("click", () => {
+        setOfflineUi("saving");
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            if (reg.active) {
+              reg.active.postMessage({ type: "CACHE_CORE" });
+            } else {
+              setOfflineUi("ready");
+            }
+          })
+          .catch(() => setOfflineUi("unsupported"));
+      });
+    }
+  } else {
+    setOfflineUi("unsupported");
+  }
 })();

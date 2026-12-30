@@ -2604,3 +2604,46 @@ body.is-modal-open {
     height: 48px;
   }
 }
+
+/* ==================== Offline PWA Status ==================== */
+.offline-status-btn {
+  margin-top: 10px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding-inline: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-raised);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.offline-status-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.offline-status-btn.is-ready {
+  color: var(--positive);
+  border-color: var(--positive-soft);
+  background-color: var(--positive-soft);
+}
+
+.offline-status-btn.is-ready .offline-dot {
+  background-color: var(--positive);
+}
