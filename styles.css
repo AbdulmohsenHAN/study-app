@@ -1254,19 +1254,42 @@ input:focus-visible {
 }
 
 .math-frac-num {
-  padding: 0 4px 2px;
+  padding: 0 5px 2px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .math-frac-den {
+  width: 100%;
   border-top: 1.5px solid currentColor;
-  padding: 2px 4px 0;
+  padding: 2px 5px 0;
   text-align: center;
+  white-space: nowrap;
+}
+
+.math-sup {
+  font-size: 0.72em;
+  line-height: 1;
+  vertical-align: super;
+  margin-inline-start: 1px;
+}
+
+.math-sup .math-frac {
+  font-size: 0.85em;
+  margin-inline: 1px;
+  line-height: 1.05;
+  vertical-align: middle;
+}
+
+.math-sub {
+  font-size: 0.72em;
+  line-height: 1;
+  vertical-align: sub;
 }
 
 .math-rad {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   vertical-align: middle;
   direction: ltr;
   unicode-bidi: isolate;

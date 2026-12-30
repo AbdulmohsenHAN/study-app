@@ -2467,45 +2467,119 @@
 
   function formatMathText(text) {
     if (!text) return text;
-    let out = text;
+    const tokens = [];
+    const PH_START = "\uE000";
+    const PH_END = "\uE001";
+    const store = (html) => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return PH_START + idx + PH_END;
+    };
+    const expand = (s) => {
+      let res = s;
+      let guard = 0;
+      while (res.includes(PH_START) && guard < 12) {
+        res = res.replace(/\uE000(\d+)\uE001/g, (_, i) => tokens[Number(i)]);
+        guard += 1;
+      }
+      return res;
+    };
 
-    // 1) الجذور مع أقواس: ³√(x - 5) أو ⁸√(x¹⁶y⁹) أو √(b² - 4ac)
     const idxMap = { "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n" };
-    out = out.replace(/([³⁴⁵⁶⁷⁸⁹ⁿ]?)√\(([^()]+)\)/g, (_, idx, body) => {
-      const idxHtml = idx ? `<span class="math-rad-index">${idxMap[idx] || idx}</span>` : "";
-      return `<span class="math-rad">${idxHtml}<span class="math-rad-sign">√</span><span class="math-rad-body">${body}</span></span>`;
-    });
 
-    // 2) الجذور البسيطة: √7 أو ³√27 أو ⁶√64 أو √25
-    out = out.replace(/([³⁴⁵⁶⁷⁸⁹ⁿ]?)√([A-Za-z0-9]+)/g, (_, idx, body) => {
-      const idxHtml = idx ? `<span class="math-rad-index">${idxMap[idx] || idx}</span>` : "";
-      return `<span class="math-rad">${idxHtml}<span class="math-rad-sign">√</span><span class="math-rad-body">${body}</span></span>`;
-    });
+    function renderInner(str) {
+      let out = str;
 
-    // 3) الكسور: (بسط) / (مقام) أو (بسط) / مقام أو بسط / مقام (مع استثناء وحدات m/s, g/mol, L/mol)
-    const UNIT_DENOMS = new Set(["s", "mol", "K", "L", "m", "min", "h"]);
-    out = out.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, (_, num, den) =>
-      `<span class="math-frac"><span class="math-frac-num">${num.trim()}</span><span class="math-frac-den">${den.trim()}</span></span>`
-    );
-    out = out.replace(/\(([^()]+)\)\s*\/\s*([A-Za-z0-9₁₂₃₄|]+)/g, (_, num, den) =>
-      `<span class="math-frac"><span class="math-frac-num">${num.trim()}</span><span class="math-frac-den">${den.trim()}</span></span>`
-    );
-    out = out.replace(/(-?[A-Za-z0-9₁₂₃₄|]+)\s*\/\s*([A-Za-z0-9₁₂₃₄|]+)/g, (m, num, den) => {
-      if (UNIT_DENOMS.has(den)) return m;
-      const sign = num.startsWith("-") ? "−" : "";
-      const cleanNum = num.startsWith("-") ? num.slice(1) : num;
-      return `${sign}<span class="math-frac"><span class="math-frac-num">${cleanNum}</span><span class="math-frac-den">${den}</span></span>`;
-    });
+      // 0) حماية وحدات القياس الفيزيائية والكيميائية من التحويل إلى كسور اعتيادية
+      out = out.replace(/L·atm\/\(mol·K\)|\b(?:kJ|J|g|kg|mg|L|mL|mol)\/(?:mol|mL|L|s|min|h|K)(?!\w)|\b(?:m|km|cm)\/s²?(?!\w)|\bN\/m²?(?!\w)/g, (unit) => store(unit));
 
-    return out;
+      // 1) الجذور مع أقواس (بما فيها الأقواس المتداخلة مثل ⁴√((x - 3)⁸) أو √(b² - 4ac))
+      let radGuard = 0;
+      while (radGuard < 16) {
+        const m = /([³⁴⁵⁶⁷⁸⁹ⁿ]?)√\(/.exec(out);
+        if (!m) break;
+        const startPos = m.index;
+        const idx = m[1];
+        const openPos = startPos + m[0].length - 1;
+        let depth = 0;
+        let closePos = -1;
+        for (let i = openPos; i < out.length; i++) {
+          if (out[i] === "(") depth += 1;
+          else if (out[i] === ")") {
+            depth -= 1;
+            if (depth === 0) { closePos = i; break; }
+          }
+        }
+        if (closePos === -1) break;
+        const body = out.slice(openPos + 1, closePos);
+        const idxHtml = idx ? `<span class="math-rad-index">${idxMap[idx] || idx}</span>` : "";
+        const innerBody = renderInner(body);
+        const ph = store(`<span class="math-rad">${idxHtml}<span class="math-rad-sign">√</span><span class="math-rad-body">${innerBody}</span></span>`);
+        out = out.slice(0, startPos) + ph + out.slice(closePos + 1);
+        radGuard += 1;
+      }
+
+      // 2) الجذور البسيطة: √7 أو ³√27 أو ⁶√81 أو √a
+      out = out.replace(/([³⁴⁵⁶⁷⁸⁹ⁿ]?)√([A-Za-z0-9π²³⁴⁵⁶⁷⁸⁹⁰¹⁺⁻ⁿᵐ]+)/g, (_, idx, body) => {
+        const idxHtml = idx ? `<span class="math-rad-index">${idxMap[idx] || idx}</span>` : "";
+        return store(`<span class="math-rad">${idxHtml}<span class="math-rad-sign">√</span><span class="math-rad-body">${body}</span></span>`);
+      });
+
+      // 3) الأسس باستخدام ^ مثل 27^(2/3) أو x^(4/5) أو 16^(-1/2) أو i^25
+      out = out.replace(/\^\(([^()]+)\)/g, (_, exp) => {
+        const innerExp = renderInner(exp.trim());
+        return store(`<sup class="math-sup">${innerExp}</sup>`);
+      });
+      out = out.replace(/\^(-?[0-9]+|[A-Za-z])/g, (_, exp) =>
+        store(`<sup class="math-sup">${exp}</sup>`)
+      );
+
+      // 4) الرموز السفلية مثل C_x و C_y
+      out = out.replace(/_([A-Za-z0-9]+)/g, (_, sub) =>
+        store(`<sub class="math-sub">${sub}</sub>`)
+      );
+
+      // 5) الكسور الاعتيادية (مع دعم القوى والجذور والأقواس والكسور العشرية و π λ ν θ و |A| والرموز السفلية)
+      const ATOM = "(?:[A-Za-z0-9.πλνθΔ₀₁₂₃₄₅₆₇₈₉²³⁴⁵⁶⁷⁸⁹⁰¹⁺⁻ⁿᵐ|]|\\uE000\\d+\\uE001)+";
+      const makeFrac = (num, den) =>
+        store(`<span class="math-frac"><span class="math-frac-num">${num.trim()}</span><span class="math-frac-den">${den.trim()}</span></span>`);
+
+      // 5a) حاصل ضرب قوسين أو أكثر على قوس: (x - 3)(x + 3) / (x - 3)
+      out = out.replace(/((?:\([^()]+\)){2,})\s*\/\s*\(([^()]+)\)/g, (_, num, den) => makeFrac(num, den));
+
+      // 5b) (بسط) / (مقام)
+      let fracGuard = 0;
+      while (out.includes("/") && fracGuard < 10) {
+        const before = out;
+        out = out.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, (_, num, den) => makeFrac(num, den));
+        // 5c) (بسط) / مقام
+        out = out.replace(new RegExp("\\(([^()]+)\\)\\s*\\/\\s*(" + ATOM + ")", "g"), (_, num, den) => makeFrac(num, den));
+        // 5d) بسط / (مقام)
+        out = out.replace(new RegExp("(" + ATOM + ")\\s*\\/\\s*\\(([^()]+)\\)", "g"), (_, num, den) => makeFrac(num, den));
+        // 5e) نسب كيميائية أو لفظية متعددة الكلمات داخل أقواس مثل (2 mol CS₂ / 1 mol S₈) أو (الناتج الفعلي / الناتج النظري)
+        out = out.replace(/\(([^()/=<>]+?\s+\S+)\s+\/\s+(\S+\s+[^()/=<>]+?)\)/g, (_, num, den) => "(" + makeFrac(num, den) + ")");
+        // 5f) بسط / مقام (مع التعامل السليم مع الإشارة السالبة الأحادية مثل -3/5 أو (-1/2))
+        out = out.replace(new RegExp("(^|[=(\\[,\\s·×→±])(-?)(" + ATOM + ")\\s*\\/\\s*(" + ATOM + ")", "g"), (_, lead, neg, num, den) => {
+          const sign = neg ? "−" : "";
+          return lead + sign + makeFrac(num, den);
+        });
+        if (out === before) break;
+        fracGuard += 1;
+      }
+
+      return out;
+    }
+
+    return expand(renderInner(text));
   }
 
+  const MATH_FORMAT_SUBJECTS = new Set(["math", "chemistry", "physics"]);
   function enhanceMathInDOM(root) {
-    if (!root) return;
+    if (!root || !MATH_FORMAT_SUBJECTS.has(state.activeSubject)) return;
     root.querySelectorAll('bdi[dir="ltr"]:not(.mono-num), .law-formula').forEach((el) => {
-      if (el.querySelector(".math-frac, .math-rad")) return;
+      if (el.querySelector(".math-frac, .math-rad, .math-sup")) return;
       const raw = el.innerHTML;
-      if (raw.includes("/") || raw.includes("√")) {
+      if (raw.includes("/") || raw.includes("√") || raw.includes("^") || /_[A-Za-z0-9]/.test(raw)) {
         el.innerHTML = formatMathText(raw);
       }
     });
