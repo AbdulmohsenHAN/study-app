@@ -1,7 +1,7 @@
 // Service Worker لحفظ التطبيق الأساسي والدروس والمراجعة والأسئلة للعمل بدون إنترنت
 // لا يتم حفظ مجلد pdfs/ للحفاظ على سرعة التحميل وصغر حجم الكاش
 
-const CACHE_NAME = "study-app-offline-v1";
+const CACHE_NAME = "study-app-offline-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -67,40 +67,34 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // تنقل الصفحة الرئيسية: من الكاش أولاً مع تحديث صامت بالخلفية
+  // تنقل الصفحة الرئيسية: من الشبكة أولاً لأحدث نسخة، وعند انقطاع النت من الكاش فوراً
   if (req.mode === "navigate" && isSameOrigin) {
     event.respondWith(
-      caches.match("./index.html").then((cached) => {
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
 
-  // ملفات التطبيق والبيانات المحلية: كاش أولاً ثم الشبكة مع التحديث
+  // ملفات التطبيق والبيانات المحلية: من الشبكة أولاً مع تحديث الكاش، وعند انقطاع النت من الكاش
   if (isSameOrigin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
