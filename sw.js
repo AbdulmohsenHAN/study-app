@@ -1,7 +1,7 @@
 // Service Worker لحفظ التطبيق الأساسي والدروس والمراجعة والأسئلة للعمل بدون إنترنت
 // لا يتم حفظ مجلد pdfs/ للحفاظ على سرعة التحميل وصغر حجم الكاش
 
-const CACHE_NAME = "study-app-offline-v3";
+const CACHE_NAME = "study-app-offline-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",

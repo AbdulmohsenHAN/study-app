@@ -6,28 +6,34 @@
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="الدراسة والاختبارات" />
+  <meta name="apple-mobile-web-app-title" content="مراجعة الدروس للاختبارات النهائية" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>الكفايات اللغوية 1-2 | الدراسة والاختبارات</title>
+  <title>مراجعة الدروس للاختبارات النهائية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Mobile Header -->
     <header class="mobile-header">
       <button type="button" class="mobile-subject-btn" id="mobileSubjectBtn" aria-haspopup="dialog" aria-controls="mobileSheet" aria-label="تغيير المادة الدراسية">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <svg class="mobile-subject-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 3l4 4-4 4"></path>
+          <path d="M20 7H4"></path>
+          <path d="M8 21l-4-4 4-4"></path>
+          <path d="M4 17h16"></path>
+        </svg>
         <span class="mobile-subject-name" id="mobileSubjectName">الكفايات اللغوية <bdi dir="ltr">1-2</bdi></span>
-        <svg class="mobile-subject-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"></polyline>
+        <svg class="mobile-subject-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m7 15 5 5 5-5"></path>
+          <path d="m7 9 5-5 5 5"></path>
         </svg>
       </button>
       <div class="mobile-header-actions">
@@ -60,9 +66,23 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-group">
-          <div class="nav-label">المادة الدراسية</div>
-          <select class="select-control" id="subjectSelect" aria-label="اختيار المادة الدراسية" style="width: 100%;"></select>
+        <div class="nav-group subject-switcher-group">
+          <div class="nav-label subject-switcher-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3l4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="M8 21l-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+            <span>تبديل المادة الدراسية</span>
+          </div>
+          <div class="subject-select-wrap">
+            <select class="select-control subject-select" id="subjectSelect" aria-label="اختيار المادة الدراسية"></select>
+            <svg class="subject-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 15 5 5 5-5"></path>
+              <path d="m7 9 5-5 5 5"></path>
+            </svg>
+          </div>
         </div>
 
         <div class="nav-group">
@@ -218,6 +238,6 @@
   <script src="data/subjects.js?v=3"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="sim3d.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

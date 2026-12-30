@@ -56,7 +56,7 @@
     CHAPTERS = subj.chapters || [];
     QUESTIONS = subj.questions || [];
     AUTO = QUESTIONS.filter((q) => q.type !== "essay");
-    document.title = subj.name + " | الدراسة والاختبارات";
+    document.title = "مراجعة الدروس للاختبارات النهائية";
     const sbName = document.getElementById("sidebarBrandName");
     const sbSub = document.getElementById("sidebarBrandSub");
     const mobName = document.getElementById("mobileSubjectName");
@@ -2846,7 +2846,7 @@
 
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("./sw.js?v=3", { scope: "./", updateViaCache: "none" })
+        .register("./sw.js?v=5", { scope: "./", updateViaCache: "none" })
         .then((reg) => {
           if (typeof reg.update === "function") reg.update().catch(() => {});
           if (reg.active) setOfflineUi("ready");
