@@ -568,9 +568,61 @@
         const valStr = n + "." + dec;
         const ans = n - 1;
         pushCalc(1, 2, "1-3 دوال خاصة",
-          "ما قيمة دالة أكبر عدد صحيح <bdi dir=\"ltr\">[[" + valStr + "]]</bdi>؟",
+          "ما قيمة دالة أكبر عدد صحيح <bdi dir=\"ltr\">⟦" + valStr + "⟧</bdi>؟",
           makeNumOptions(ans, [n, n + 1, ans - 1]),
-          "دالة أكبر عدد صحيح تعيد أكبر عدد صحيح أقل من أو يساوي العدد؛ وبما أن العدد سالب فإن <bdi dir=\"ltr\">[[" + valStr + "]] = " + ans + "</bdi>.");
+          "دالة أكبر عدد صحيح تعيد أكبر عدد صحيح أقل من أو يساوي العدد؛ وبما أن العدد سالب فإن <bdi dir=\"ltr\">⟦" + valStr + "⟧ = " + ans + "</bdi>.");
+      }
+      // Ch2 L0: تحديد موقع عنصر في مصفوفة (مثل m₂₃) + رتبة المصفوفة
+      for (let i = 0; i < 2; i++) {
+        const rows = 3;
+        const cols = i === 0 ? 3 : 4;
+        const poolVals = shuffleArray([-9, -7, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14]);
+        const grid = [];
+        let pIdx = 0;
+        for (let r = 0; r < rows; r++) {
+          const rowArr = [];
+          for (let c = 0; c < cols; c++) rowArr.push(poolVals[pIdx++]);
+          grid.push(rowArr);
+        }
+        const pairs = [];
+        for (let r = 1; r <= rows; r++) {
+          for (let c = 1; c <= cols; c++) {
+            if (r !== c) pairs.push([r, c]);
+          }
+        }
+        const [ri, ci] = pairs[randInt(0, pairs.length - 1)];
+        const ans = grid[ri - 1][ci - 1];
+        const wrongs = [];
+        if (ci <= rows && ri <= cols) wrongs.push(grid[ci - 1][ri - 1]);
+        wrongs.push(grid[ri - 1][(ci % cols)]);
+        wrongs.push(grid[(ri % rows)][ci - 1]);
+        const matStr = grid.map((row) => row.join("  ")).join(" ; ");
+        const sym = i === 0 ? "M" : "A";
+        const lowSym = sym.toLowerCase();
+        pushCalc(2, 0, "2-1 مقدمة في المصفوفات",
+          "في المصفوفة <bdi dir=\"ltr\">" + sym + " = [" + matStr + "]</bdi>، ما قيمة العنصر <bdi dir=\"ltr\">" + lowSym + "_" + ri + ci + "</bdi>؟",
+          makeNumOptions(ans, wrongs),
+          "العنصر <bdi dir=\"ltr\">" + lowSym + "_" + ri + ci + "</bdi> يقع في الصف " + ri + " والعمود " + ci + "، وقيمته تساوي <bdi dir=\"ltr\">" + ans + "</bdi>.");
+      }
+      {
+        const shapes = [[2, 3], [3, 2], [2, 4], [3, 4], [4, 2]];
+        const [rows, cols] = shapes[randInt(0, shapes.length - 1)];
+        const grid = [];
+        for (let r = 0; r < rows; r++) {
+          const rowArr = [];
+          for (let c = 0; c < cols; c++) rowArr.push(randInt(-6, 9));
+          grid.push(rowArr);
+        }
+        const matStr = grid.map((row) => row.join("  ")).join(" ; ");
+        pushCalc(2, 0, "2-1 مقدمة في المصفوفات",
+          "ما رتبة المصفوفة <bdi dir=\"ltr\">[" + matStr + "]</bdi>؟",
+          [
+            "<bdi dir=\"ltr\">" + rows + " × " + cols + "</bdi>",
+            "<bdi dir=\"ltr\">" + cols + " × " + rows + "</bdi>",
+            "<bdi dir=\"ltr\">" + rows + " × " + rows + "</bdi>",
+            "<bdi dir=\"ltr\">" + (rows * cols) + " × 1</bdi>"
+          ],
+          "تتكون المصفوفة من " + rows + " صفوف و " + cols + " أعمدة، لذا رتبتها هي <bdi dir=\"ltr\">" + rows + " × " + cols + "</bdi>.");
       }
       // Ch2 L2: رتبة حاصل ضرب مصفوفتين
       {
@@ -596,7 +648,7 @@
         const d = randInt(2, 7);
         const det = a * d - b * c;
         pushCalc(2, 3, "2-4 المحددات وقاعدة كرامر",
-          "ما قيمة المحددة <bdi dir=\"ltr\">| " + a + "  " + b + " ; " + c + "  " + d + " |</bdi> (الصف الأول <bdi dir=\"ltr\">" + a + ", " + b + "</bdi> والصف الثاني <bdi dir=\"ltr\">" + c + ", " + d + "</bdi>)؟",
+          "ما قيمة المحددة <bdi dir=\"ltr\">|" + a + "  " + b + " ; " + c + "  " + d + "|</bdi>؟",
           makeNumOptions(det, [a * d + b * c, b * c - a * d, a * c - b * d]),
           "قانون المحددة <bdi dir=\"ltr\">2×2</bdi> هو <bdi dir=\"ltr\">ad - bc = (" + a + ")(" + d + ") - (" + b + ")(" + c + ") = " + det + "</bdi>.");
       }
@@ -1358,6 +1410,7 @@
       <div class="quiz-modal-body">
         ${q.instruction ? `<p class="question-instruction">${q.instruction}</p>` : ""}
         <h3 class="question-stem">${q.question}</h3>
+        ${renderQuestionVisual(q)}
         <div class="options-list">${optsHtml}</div>
         ${answered ? `
           <div class="explanation-box ${isRight ? "is-correct" : "is-wrong"}">
@@ -1900,6 +1953,7 @@
           </div>
           <p class="question-instruction">${q.instruction}</p>
           <h2 class="question-stem">${q.question}</h2>
+          ${renderQuestionVisual(q)}
           ${answerArea}
           <div class="question-footer">
             <button type="button" class="btn btn-secondary" id="prevPracticeBtn" ${practiceIndex === 0 ? "disabled" : ""}>السابق</button>
@@ -2227,6 +2281,7 @@
           </div>
           <p class="question-instruction">${q.instruction}</p>
           <h2 class="question-stem">${q.question}</h2>
+          ${renderQuestionVisual(q)}
           <div class="options-list">${optionsHtml}</div>
           ${instant && answered ? `
             <div class="explanation-box ${isRight ? "is-correct" : "is-wrong"}" style="margin-top: 16px;">
@@ -2345,6 +2400,7 @@
           </div>
           <p class="question-instruction">${q.instruction}</p>
           <h3 class="question-stem">${q.question}</h3>
+          ${renderQuestionVisual(q)}
           <p class="page-desc" style="margin-bottom: 6px;">إجابتك: <strong>${userText}</strong></p>
           ${!isRight ? `<p class="page-desc answer-right">الإجابة الصحيحة: <strong>(${OPTION_LETTERS[correctDispIdx]}) ${q.options[q.correct]}</strong></p>` : ""}
           <div class="explanation-box ${isRight ? "is-correct" : "is-wrong"}">
@@ -2440,6 +2496,7 @@
             </div>
             <p class="question-instruction">${q.instruction}</p>
             <h3 class="question-stem">${q.question}</h3>
+            ${renderQuestionVisual(q)}
             ${q.type !== "essay" ? `<p class="page-desc answer-right">الإجابة الصحيحة: <strong>(${OPTION_LETTERS[q.correct]}) ${q.options[q.correct]}</strong></p>` : ""}
             <div class="explanation-box is-correct">
               <div class="explanation-title">${q.type === "essay" ? "الإجابة النموذجية" : "التعليل العلمي"}</div>
@@ -2466,6 +2523,249 @@
     }));
   }
 
+  function renderCoordSvg(cfg) {
+    const W = cfg.width || 290;
+    const H = cfg.height || 236;
+    const pad = 26;
+    const xMin = cfg.xMin ?? -5;
+    const xMax = cfg.xMax ?? 5;
+    const yMin = cfg.yMin ?? -5;
+    const yMax = cfg.yMax ?? 5;
+    const sx = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+    const sy = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+    const clipId = "clip_" + Math.random().toString(36).slice(2, 9);
+    const parts = [];
+
+    // Grid lines
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+      const px = sx(x).toFixed(1);
+      parts.push(`<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" class="qv-grid" />`);
+    }
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+      const py = sy(y).toFixed(1);
+      parts.push(`<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" class="qv-grid" />`);
+    }
+
+    // Shaded polygons (inside plot clip)
+    const clipped = [];
+    (cfg.polygons || []).forEach((poly) => {
+      const pts = poly.points.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(" ");
+      clipped.push(`<polygon points="${pts}" class="qv-shade ${poly.cls || ""}" />`);
+    });
+
+    // Lines
+    (cfg.lines || []).forEach((ln) => {
+      const [x1, y1] = ln.from;
+      const [x2, y2] = ln.to;
+      const dash = ln.dashed ? ' stroke-dasharray="6 4"' : "";
+      clipped.push(`<line x1="${sx(x1).toFixed(1)}" y1="${sy(y1).toFixed(1)}" x2="${sx(x2).toFixed(1)}" y2="${sy(y2).toFixed(1)}" class="qv-line ${ln.cls || ""}"${dash} />`);
+    });
+
+    // Smooth mathematical curves
+    (cfg.curves || []).forEach((cv) => {
+      const pts = [];
+      if (cv.preset === "w_even_2zeros") {
+        for (let x = -3.6; x <= 3.601; x += 0.08) {
+          const y = 0.14 * Math.pow(x * x - 4.2, 2) - 3.5;
+          pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+        }
+      } else if (cv.preset === "odd_5zeros") {
+        for (let x = -3.65; x <= 3.651; x += 0.06) {
+          const y = 0.075 * x * (x * x - 2.6) * (x * x - 9.6);
+          pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+        }
+      } else if (cv.points) {
+        cv.points.forEach(([x, y]) => pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`));
+      }
+      if (pts.length) {
+        clipped.push(`<polyline points="${pts.join(" ")}" fill="none" class="qv-curve" />`);
+      }
+    });
+
+    // Points
+    (cfg.points || []).forEach((pt) => {
+      const px = sx(pt.x);
+      const py = sy(pt.y);
+      clipped.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" class="qv-dot" />`);
+      if (pt.label) {
+        const dx = pt.dx ?? 8;
+        const dy = pt.dy ?? -8;
+        clipped.push(`<text x="${(px + dx).toFixed(1)}" y="${(py + dy).toFixed(1)}" class="qv-pt-label">${pt.label}</text>`);
+      }
+    });
+
+    // Axes
+    const x0 = sx(0);
+    const y0 = sy(0);
+    const axes = [];
+    if (yMin <= 0 && yMax >= 0) {
+      axes.push(`<line x1="${pad - 4}" y1="${y0.toFixed(1)}" x2="${W - pad + 6}" y2="${y0.toFixed(1)}" class="qv-axis" />`);
+      axes.push(`<polygon points="${W - pad + 8},${y0.toFixed(1)} ${W - pad + 1},${(y0 - 3.5).toFixed(1)} ${W - pad + 1},${(y0 + 3.5).toFixed(1)}" class="qv-axis-arrow" />`);
+      axes.push(`<text x="${W - pad + 10}" y="${(y0 + 4).toFixed(1)}" class="qv-axis-label">x</text>`);
+    }
+    if (xMin <= 0 && xMax >= 0) {
+      axes.push(`<line x1="${x0.toFixed(1)}" y1="${H - pad + 4}" x2="${x0.toFixed(1)}" y2="${pad - 6}" class="qv-axis" />`);
+      axes.push(`<polygon points="${x0.toFixed(1)},${pad - 8} ${(x0 - 3.5).toFixed(1)},${pad - 1} ${(x0 + 3.5).toFixed(1)},${pad - 1}" class="qv-axis-arrow" />`);
+      axes.push(`<text x="${(x0 + 6).toFixed(1)}" y="${pad - 7}" class="qv-axis-label">y</text>`);
+    }
+    if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
+      axes.push(`<text x="${(x0 - 11).toFixed(1)}" y="${(y0 + 13).toFixed(1)}" class="qv-origin">O</text>`);
+    }
+
+    // Tick labels (every 2 units)
+    const ticks = [];
+    const step = cfg.tickStep || 2;
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+      if (x !== 0 && x % step === 0 && yMin <= 0 && yMax >= 0) {
+        ticks.push(`<text x="${sx(x).toFixed(1)}" y="${(y0 + 13).toFixed(1)}" text-anchor="middle" class="qv-tick">${x}</text>`);
+      }
+    }
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+      if (y !== 0 && y % step === 0 && xMin <= 0 && xMax >= 0) {
+        ticks.push(`<text x="${(x0 - 7).toFixed(1)}" y="${(sy(y) + 3.5).toFixed(1)}" text-anchor="end" class="qv-tick">${y}</text>`);
+      }
+    }
+
+    // Region / annotation badges
+    const badges = [];
+    (cfg.badges || []).forEach((b) => {
+      const bx = sx(b.x);
+      const by = sy(b.y);
+      const bw = Math.max(24, b.text.length * 8.5 + 12);
+      const bh = 22;
+      badges.push(
+        `<g class="qv-badge">` +
+          `<rect x="${(bx - bw / 2).toFixed(1)}" y="${(by - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="6" class="qv-badge-bg" />` +
+          `<text x="${bx.toFixed(1)}" y="${(by + 4.5).toFixed(1)}" text-anchor="middle" class="qv-badge-text">${b.text}</text>` +
+        `</g>`
+      );
+    });
+
+    const titleHtml = cfg.title ? `<div class="qv-panel-title">${cfg.title}</div>` : "";
+    return `
+      <div class="qv-panel">
+        ${titleHtml}
+        <svg class="qv-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${cfg.aria || "تمثيل بياني"}">
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" />
+            </clipPath>
+          </defs>
+          <rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" class="qv-plot-bg" />
+          ${parts.join("")}
+          <g clip-path="url(#${clipId})">${clipped.join("")}</g>
+          ${axes.join("")}
+          ${ticks.join("")}
+          ${badges.join("")}
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderQuestionVisual(q) {
+    if (!q || !q.visual) return "";
+    const v = q.visual;
+
+    if (v.type === "mapping") {
+      const left = v.left || [];
+      const right = v.right || [];
+      const rows = Math.max(left.length, right.length, 2);
+      const W = 290;
+      const boxTop = 28;
+      const rowH = 38;
+      const boxH = rows * rowH + 16;
+      const H = boxTop + boxH + 14;
+      const lx = 26;
+      const rx = 184;
+      const bw = 80;
+      const midId = "arr_" + Math.random().toString(36).slice(2, 9);
+      const posY = (i, len) => {
+        const usable = boxH - 24;
+        if (len === 1) return boxTop + boxH / 2;
+        return boxTop + 20 + (i / (len - 1)) * (usable - 16);
+      };
+      const leftItems = left.map((val, i) => `<text x="${lx + bw / 2}" y="${(posY(i, left.length) + 5).toFixed(1)}" text-anchor="middle" class="qv-map-val">${val}</text>`).join("");
+      const rightItems = right.map((val, i) => `<text x="${rx + bw / 2}" y="${(posY(i, right.length) + 5).toFixed(1)}" text-anchor="middle" class="qv-map-val">${val}</text>`).join("");
+      const arrows = (v.arrows || []).map(([li, ri]) => {
+        const y1 = posY(li, left.length);
+        const y2 = posY(ri, right.length);
+        return `<line x1="${lx + bw - 6}" y1="${y1.toFixed(1)}" x2="${rx + 4}" y2="${y2.toFixed(1)}" class="qv-map-arrow" marker-end="url(#${midId})" />`;
+      }).join("");
+
+      return `
+        <div class="question-visual" dir="ltr">
+          <svg class="qv-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="مخطط سهمي للعلاقة">
+            <defs>
+              <marker id="${midId}" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
+                <polygon points="0 0, 7 3.5, 0 7" class="qv-map-head" />
+              </marker>
+            </defs>
+            <text x="${lx + bw / 2}" y="18" text-anchor="middle" class="qv-map-title">${v.leftLabel || "المجال"}</text>
+            <text x="${rx + bw / 2}" y="18" text-anchor="middle" class="qv-map-title">${v.rightLabel || "المدى"}</text>
+            <rect x="${lx}" y="${boxTop}" width="${bw}" height="${boxH}" rx="12" class="qv-map-box" />
+            <rect x="${rx}" y="${boxTop}" width="${bw}" height="${boxH}" rx="12" class="qv-map-box" />
+            ${arrows}
+            ${leftItems}
+            ${rightItems}
+          </svg>
+        </div>
+      `;
+    }
+
+    if (v.type === "table") {
+      const headers = (v.headers || ["x", "y"]).map((h) => `<th>${h}</th>`).join("");
+      const rowsHtml = (v.rows || []).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
+      return `
+        <div class="question-visual">
+          <table class="qv-table" dir="ltr">
+            <thead><tr>${headers}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    if (v.type === "coord") {
+      return `<div class="question-visual" dir="ltr">${renderCoordSvg(v)}</div>`;
+    }
+
+    if (v.type === "coord-pair") {
+      const panels = (v.panels || []).map((p) => renderCoordSvg(p)).join("");
+      return `<div class="question-visual qv-pair" dir="rtl">${panels}</div>`;
+    }
+
+    if (v.type === "fish-fin") {
+      return `
+        <div class="question-visual" dir="ltr">
+          <svg class="qv-svg" viewBox="0 0 340 165" width="340" height="165" role="img" aria-label="رسم توضيحي لزعانف السمكة">
+            <!-- Dorsal fin -->
+            <path d="M 122 44 C 142 16, 186 16, 206 42 Z" class="qv-bio-fin" />
+            <!-- Tail (caudal) fin -->
+            <path d="M 74 78 L 28 42 C 42 68, 42 92, 28 118 L 74 86 Z" class="qv-bio-fin" />
+            <!-- Anal fin -->
+            <path d="M 102 108 C 112 132, 134 134, 144 114 Z" class="qv-bio-fin" />
+            <!-- Pelvic fin -->
+            <path d="M 164 116 C 170 138, 188 140, 194 116 Z" class="qv-bio-fin" />
+            <!-- Body -->
+            <path d="M 72 82 C 95 36, 232 26, 298 76 C 304 80, 304 86, 296 90 C 236 130, 102 126, 72 82 Z" class="qv-bio-body" />
+            <!-- Gill cover -->
+            <path d="M 244 50 C 234 68, 234 94, 244 110" fill="none" class="qv-bio-gill" />
+            <!-- Eye -->
+            <circle cx="272" cy="70" r="5" class="qv-bio-eye" />
+            <!-- Highlighted Pectoral fin (front lower near gill) -->
+            <path d="M 232 95 C 218 114, 202 120, 194 112 C 204 100, 214 90, 232 95 Z" class="qv-bio-target" />
+            <!-- Callout pointer -->
+            <line x1="214" y1="112" x2="244" y2="142" class="qv-bio-pointer" />
+            <circle cx="254" cy="146" r="13" class="qv-badge-bg" />
+            <text x="254" y="151" text-anchor="middle" class="qv-badge-text">؟</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    return "";
+  }
+
   function formatMathText(text) {
     if (!text) return text;
     const tokens = [];
@@ -2479,7 +2779,7 @@
     const expand = (s) => {
       let res = s;
       let guard = 0;
-      while (res.includes(PH_START) && guard < 12) {
+      while (res.includes(PH_START) && guard < 16) {
         res = res.replace(/\uE000(\d+)\uE001/g, (_, i) => tokens[Number(i)]);
         guard += 1;
       }
@@ -2488,11 +2788,72 @@
 
     const idxMap = { "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n" };
 
+    function buildMatrixHtml(body, isDet) {
+      const rows = body.split(";").map((r) => r.trim()).filter(Boolean);
+      if (!rows.length) return null;
+      const parsedRows = rows.map((row) => {
+        if (row.includes(",")) {
+          return row.split(",").map((c) => c.trim()).filter((c) => c !== "");
+        }
+        if (/\s{2,}/.test(row)) {
+          return row.split(/\s{2,}/).map((c) => c.trim()).filter((c) => c !== "");
+        }
+        const glued = row.replace(/(\S)\s*\/\s*(\S)/g, "$1/$2");
+        return glued.split(/\s+/).map((c) => c.trim()).filter((c) => c !== "");
+      });
+      const colCount = Math.max(...parsedRows.map((r) => r.length));
+      if (colCount < 1) return null;
+      const cellsHtml = parsedRows
+        .map((r) => {
+          const padded = r.slice();
+          while (padded.length < colCount) padded.push("");
+          return padded.map((cell) => `<span class="math-mat-cell">${renderInner(cell)}</span>`).join("");
+        })
+        .join("");
+      const cls = isDet ? "math-matrix math-det" : "math-matrix";
+      return store(
+        `<span class="${cls}" role="math"><span class="math-mat-grid" style="grid-template-columns: repeat(${colCount}, minmax(1.4ch, auto));">${cellsHtml}</span></span>`
+      );
+    }
+
+    function buildPiecewiseHtml(body) {
+      const rows = body.split(";").map((r) => r.trim()).filter(Boolean);
+      if (rows.length < 2) return null;
+      const rowsHtml = rows.map((row) => {
+        const commaIdx = row.indexOf(",");
+        if (commaIdx !== -1) {
+          const expr = renderInner(row.slice(0, commaIdx).trim());
+          const cond = renderInner(row.slice(commaIdx + 1).trim());
+          return `<span class="math-pw-expr">${expr}</span><span class="math-pw-cond">, ${cond}</span>`;
+        }
+        return `<span class="math-pw-expr">${renderInner(row)}</span><span class="math-pw-cond"></span>`;
+      }).join("");
+      return store(
+        `<span class="math-piecewise" role="math"><span class="math-pw-brace" aria-hidden="true">{</span><span class="math-pw-grid">${rowsHtml}</span></span>`
+      );
+    }
+
     function renderInner(str) {
       let out = str;
 
-      // 0) حماية وحدات القياس الفيزيائية والكيميائية من التحويل إلى كسور اعتيادية
+      // 0) حماية كيانات HTML ووحدات القياس الفيزيائية والكيميائية
+      out = out.replace(/&(?:lt|gt|amp|nbsp);/g, (ent) => store(ent));
       out = out.replace(/L·atm\/\(mol·K\)|\b(?:kJ|J|g|kg|mg|L|mL|mol)\/(?:mol|mL|L|s|min|h|K)(?!\w)|\b(?:m|km|cm)\/s²?(?!\w)|\bN\/m²?(?!\w)/g, (unit) => store(unit));
+
+      // 0b) الدالة متعددة التعريف: { x - 2 , x < -1 ; x + 3 , x ≥ -1 }
+      out = out.replace(/\{([^{}]+;[^{}]+)\}/g, (m, body) => buildPiecewiseHtml(body) || m);
+
+      // 0c) المصفوفات متعددة الصفوف [ ... ; ... ]
+      out = out.replace(/(?<!\[)\[([^\[\]]+;[^\[\]]+)\](?!\])/g, (m, body) => buildMatrixHtml(body, false) || m);
+
+      // 0d) المحددات متعددة الصفوف | ... ; ... |
+      out = out.replace(/\|([^|]+;[^|]+)\|/g, (m, body) => buildMatrixHtml(body, true) || m);
+
+      // 0e) مصفوفة الصف الواحد المفصولة بمسافتين أو أكثر مثل [4  0  2]
+      out = out.replace(/(?<!\[)\[\s*([^\[\];]+?\s{2,}[^\[\];]+?)\s*\](?!\])/g, (m, body) => buildMatrixHtml(body, false) || m);
+
+      // 0f) مصفوفة 1×1 مثل [2] عندما تكون هي كامل التعبير
+      out = out.replace(/^\[\s*(-?\d+(?:\.\d+)?)\s*\]$/, (m, body) => buildMatrixHtml(body, false) || m);
 
       // 1) الجذور مع أقواس (بما فيها الأقواس المتداخلة مثل ⁴√((x - 3)⁸) أو √(b² - 4ac))
       let radGuard = 0;
@@ -2535,7 +2896,10 @@
         store(`<sup class="math-sup">${exp}</sup>`)
       );
 
-      // 4) الرموز السفلية مثل C_x و C_y
+      // 4) الرموز السفلية مثل P_(1×9) و A_(4×3) و C_x و m_23
+      out = out.replace(/_\(([^()]+)\)/g, (_, sub) =>
+        store(`<sub class="math-sub">${sub}</sub>`)
+      );
       out = out.replace(/_([A-Za-z0-9]+)/g, (_, sub) =>
         store(`<sub class="math-sub">${sub}</sub>`)
       );
@@ -2578,9 +2942,17 @@
   function enhanceMathInDOM(root) {
     if (!root || !MATH_FORMAT_SUBJECTS.has(state.activeSubject)) return;
     root.querySelectorAll('bdi[dir="ltr"]:not(.mono-num), .law-formula').forEach((el) => {
-      if (el.querySelector(".math-frac, .math-rad, .math-sup")) return;
+      if (el.querySelector(".math-frac, .math-rad, .math-sup, .math-matrix, .math-piecewise")) return;
       const raw = el.innerHTML;
-      if (raw.includes("/") || raw.includes("√") || raw.includes("^") || /_[A-Za-z0-9]/.test(raw)) {
+      if (
+        raw.includes("/") ||
+        raw.includes("√") ||
+        raw.includes("^") ||
+        /_[A-Za-z0-9(]/.test(raw) ||
+        raw.includes(";") ||
+        /\[\s*[^\]]+\s{2,}[^\]]+\s*\]/.test(raw) ||
+        /^\[\s*-?\d+(?:\.\d+)?\s*\]$/.test(raw.trim())
+      ) {
         el.innerHTML = formatMathText(raw);
       }
     });
@@ -2846,7 +3218,7 @@
 
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("./sw.js?v=5", { scope: "./", updateViaCache: "none" })
+        .register("./sw.js?v=7", { scope: "./", updateViaCache: "none" })
         .then((reg) => {
           if (typeof reg.update === "function") reg.update().catch(() => {});
           if (reg.active) setOfflineUi("ready");

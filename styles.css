@@ -1399,6 +1399,317 @@ input:focus-visible {
   line-height: 1.25;
 }
 
+/* Textbook Matrices, Determinants & Piecewise Functions */
+.math-matrix {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  direction: ltr;
+  unicode-bidi: isolate;
+  margin-inline: 5px;
+  margin-block: 4px;
+  padding: 5px 11px;
+  position: relative;
+  line-height: 1.35;
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+.math-matrix::before,
+.math-matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-top: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  pointer-events: none;
+}
+
+.math-matrix::before {
+  left: 0;
+  border-left: 1.75px solid currentColor;
+  border-radius: 2px 0 0 2px;
+}
+
+.math-matrix::after {
+  right: 0;
+  border-right: 1.75px solid currentColor;
+  border-radius: 0 2px 2px 0;
+}
+
+.math-matrix.math-det {
+  padding: 5px 10px;
+}
+
+.math-matrix.math-det::before,
+.math-matrix.math-det::after {
+  width: 0;
+  border-top: none;
+  border-bottom: none;
+  border-radius: 0;
+}
+
+.math-mat-grid {
+  display: inline-grid;
+  column-gap: 14px;
+  row-gap: 6px;
+  align-items: center;
+  justify-items: center;
+}
+
+.math-mat-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6ch;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.math-piecewise {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  direction: ltr;
+  unicode-bidi: isolate;
+  gap: 5px;
+  margin-inline: 4px;
+  margin-block: 3px;
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+.math-pw-brace {
+  font-size: 2.2em;
+  font-weight: 300;
+  line-height: 1;
+  transform: scaleY(1.15);
+}
+
+.math-pw-grid {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  column-gap: 10px;
+  row-gap: 4px;
+  align-items: center;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.math-pw-cond {
+  color: var(--text-secondary);
+}
+
+/* Question Visual Diagrams (Graphs, Mapping, Tables, Bio Figures) */
+.question-visual {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 14px 0 18px;
+  padding: 14px;
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.qv-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.qv-panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.qv-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font-latin);
+}
+
+.qv-plot-bg {
+  fill: var(--bg-card);
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+}
+
+.qv-grid {
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+}
+
+.qv-axis {
+  stroke: var(--text-secondary);
+  stroke-width: 1.6;
+}
+
+.qv-axis-arrow {
+  fill: var(--text-secondary);
+}
+
+.qv-axis-label {
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+  fill: var(--text-primary);
+}
+
+.qv-origin,
+.qv-tick {
+  font-size: 10.5px;
+  fill: var(--text-muted);
+}
+
+.qv-line {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.qv-line.qv-line-alt {
+  stroke: var(--warning);
+}
+
+.qv-curve {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qv-shade {
+  fill: var(--accent);
+  fill-opacity: 0.2;
+}
+
+.qv-dot {
+  fill: var(--accent);
+  stroke: var(--bg-card);
+  stroke-width: 1.6;
+}
+
+.qv-pt-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-primary);
+}
+
+.qv-badge-bg {
+  fill: var(--bg-card);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.qv-badge-text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+.qv-map-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text-secondary);
+}
+
+.qv-map-box {
+  fill: var(--bg-card);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.qv-map-val {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text-primary);
+}
+
+.qv-map-arrow {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.qv-map-head {
+  fill: var(--accent);
+}
+
+.qv-table {
+  border-collapse: collapse;
+  min-width: 180px;
+  background-color: var(--bg-card);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+.qv-table th,
+.qv-table td {
+  padding: 7px 22px;
+  text-align: center;
+  border: 1px solid var(--border-hairline);
+  font-size: 14px;
+}
+
+.qv-table th {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.qv-table td {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Biology Fish Diagram */
+.qv-bio-body {
+  fill: var(--bg-card);
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+}
+
+.qv-bio-fin {
+  fill: var(--bg-raised);
+  stroke: var(--text-secondary);
+  stroke-width: 1.6;
+}
+
+.qv-bio-gill {
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.qv-bio-eye {
+  fill: var(--text-primary);
+}
+
+.qv-bio-target {
+  fill: var(--accent);
+  fill-opacity: 0.35;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.qv-bio-pointer {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 3;
+}
+
 /* Shared Utility Classes & Transitions */
 .mobile-only {
   display: none;
